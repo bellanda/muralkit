@@ -6,7 +6,6 @@ import numpy as np
 import pytest
 from factories import HEADER, decode, document_of, make_item, solid_photo
 from muralkit import (
-    CHAT,
     DARK,
     LIGHT,
     PORTRAIT,
@@ -39,13 +38,14 @@ BADGE_DIFF_THRESHOLD = 40
 @pytest.mark.parametrize("theme", [LIGHT, DARK], ids=["light", "dark"])
 @pytest.mark.parametrize("name", MURAL_NAMES)
 def test_mural_renders_as_jpeg(name: str, theme: Theme) -> None:
-    canvas = SQUARE if name == "product_poster" else CHAT
+    document = document_of(name, solid_photo())
+    canvas = document.canvas
 
-    mural = render_mural(document_of(name, solid_photo()), canvas, theme)
+    mural = render_mural(document, canvas, theme)
 
     assert mural.data.startswith(b"\xff\xd8") and mural.data.endswith(b"\xff\xd9")
     assert decode(mural).shape == (mural.height, mural.width, 3)
-    assert mural.width == 1080
+    assert mural.width == canvas.width
     assert mural.unreadable_slots == ()
     assert canvas.height in (None, mural.height)
 
@@ -77,7 +77,7 @@ def test_placeholder_is_visible_and_bad_photo_does_not_hide_good_ones() -> None:
 @pytest.mark.parametrize("name", MURAL_NAMES)
 def test_every_mural_survives_corrupt_photos(name: str) -> None:
     document = document_of(name, CORRUPT_PHOTO)
-    canvas = SQUARE if name == "product_poster" else CHAT
+    canvas = document.canvas
 
     mural = render_mural(document, canvas)
 

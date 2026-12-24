@@ -10,6 +10,7 @@ from muralkit.murals import (
     ComparisonLine,
     RankedLine,
     before_after,
+    link_preview,
     notice,
     period_summary,
     photo_sheet,
@@ -64,6 +65,7 @@ def document_of(name: str, photo: bytes | None = None) -> Document:
     pictures = [photo or b""] * 3
     builders: dict[str, Callable[[], Document]] = {
         "before_after": lambda: before_after(HEADER, pictures[0], pictures[1], FACTS),
+        "link_preview": lambda: link_preview(HEADER, pictures[0], badge="Vagas abertas"),
         "notice": lambda: notice(HEADER, FACTS, highlight="Sábado, 10h30", photo=photo),
         "period_summary": lambda: period_summary(
             HEADER, [Metric("Vendas", "12", "3 a mais")], [RankedLine("Ana", "7", 0.7)]

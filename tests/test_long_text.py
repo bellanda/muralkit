@@ -8,6 +8,7 @@ from factories import HEADER, decode, make_item, solid_photo
 from muralkit import (
     CHAT,
     LIGHT,
+    LINK_PREVIEW,
     SQUARE,
     Canvas,
     Document,
@@ -17,6 +18,7 @@ from muralkit import (
     render_mural,
 )
 from muralkit.murals import (
+    link_preview,
     period_summary,
     product_comparison,
     product_gallery,
@@ -26,6 +28,7 @@ from muralkit.murals import (
     product_spotlight,
     product_tiles,
 )
+from muralkit.murals.link_preview import PHOTO_SIZE
 from muralkit.murals.poster import TEXT_HEIGHT
 
 LONG_WORDS = "Chevrolet Onix Plus Premier "
@@ -78,6 +81,18 @@ def test_poster_with_long_text_is_not_cut_at_the_bottom() -> None:
     mural = render_mural(product_poster(long_item(LONG_WORDS * 8)), SQUARE)
 
     assert_margins_untouched(decode(mural)[POSTER_PHOTO_HEIGHT + 1 :])
+
+
+def test_link_preview_keeps_the_last_line_with_a_title_of_two_lines() -> None:
+    def strip(subtitle: str) -> np.ndarray:
+        header = Header(LONG_WORDS * 5, subtitle, solid_photo())
+        mural = render_mural(link_preview(header, solid_photo()), LINK_PREVIEW)
+        return decode(mural)[PHOTO_SIZE[1] :]
+
+    first, second = strip("14 de março · Centro"), strip("15 de abril · Centro")
+
+    assert not np.array_equal(first, second), "the date is not on the picture"
+    assert first[-24:].min() > 240, "text touches the bottom edge"
 
 
 PUSHED_OUT: dict[str, tuple[Builder, Canvas, str, str]] = {

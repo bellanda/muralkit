@@ -29,6 +29,7 @@ from muralkit.murals import (
     ComparisonLine,
     RankedLine,
     before_after,
+    link_preview,
     notice,
     period_summary,
     photo_sheet,
@@ -282,6 +283,12 @@ def event_documents() -> dict[str, Document]:
         "notice": visit_notice(),
         "period_summary": day_summary(),
         "before_after": service_done(),
+        "link_preview": link_preview(
+            Header("Feirão de sábado na Exemplo Motors", "14 de março · Centro", store_logo()),
+            car_photo(3),
+            badge="Entrada livre",
+            focus=FOCUS,
+        ),
     }
 
 

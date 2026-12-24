@@ -42,3 +42,5 @@ CHAT: Final = Canvas()
 SQUARE: Final = Canvas(height=1080)
 PORTRAIT: Final = Canvas(height=1350)
 STORY: Final = Canvas(height=1920)
+# The size link previews are cropped to (`og:image`); the only canvas with another width.
+LINK_PREVIEW: Final = Canvas(width=1200, height=630)

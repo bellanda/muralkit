@@ -60,6 +60,7 @@ All in `muralkit.murals`. Each is a pure function from your data to a `Document`
 | `notice` | visit confirmed, order received |
 | `period_summary` | numbers of a day |
 | `before_after` | service done |
+| `link_preview` | `og:image` of a page |
 
 Design rules:
 
@@ -79,6 +80,7 @@ Design rules:
 | `SQUARE` | 1080x1080 | carousel card |
 | `PORTRAIT` | 1080x1350 | feed |
 | `STORY` | 1080x1920 | story |
+| `LINK_PREVIEW` | 1200x630 | picture of a link (`link_preview` only) |
 
 `canvas.hd()` renders at up to 2x, lowered to what fits in the side limit.
 

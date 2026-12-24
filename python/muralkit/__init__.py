@@ -5,7 +5,7 @@ mural = render_mural(document, CHAT, LIGHT.with_accent("#c8202f"))
 mural.data  # JPEG bytes, within the Meta limits
 """
 
-from muralkit.canvas import CHAT, PORTRAIT, SQUARE, STORY, Canvas
+from muralkit.canvas import CHAT, LINK_PREVIEW, PORTRAIT, SQUARE, STORY, Canvas
 from muralkit.document import Document, PhotoSlot
 from muralkit.items import Fact, Header, Metric, MuralItem, split_evenly
 from muralkit.photos import Focus, UnreadablePhotoError, photo_thumbnail
@@ -16,6 +16,7 @@ __all__ = [
     "CHAT",
     "DARK",
     "LIGHT",
+    "LINK_PREVIEW",
     "PORTRAIT",
     "SQUARE",
     "STORY",
