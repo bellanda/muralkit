@@ -1,7 +1,7 @@
 """Document + canvas + theme -> JPEG ready for the Meta upload."""
 
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import ceil
 from time import perf_counter
 from typing import Final
@@ -19,6 +19,14 @@ from muralkit.theme import LIGHT, Theme
 # Tried in order when a dense HD mural passes the 5 MB limit.
 JPEG_QUALITIES: Final = (86, 76, 64, 50)
 MILLIS_PER_SECOND: Final = 1000
+NO_BREAK_SPACE: Final = "\u00a0"
+# Pairs that a line break must not separate: a line never starts with a separator, nor ends in "R$".
+GLUED_PAIRS: Final = (
+    (" ·", f"{NO_BREAK_SPACE}·"),
+    (" —", f"{NO_BREAK_SPACE}—"),
+    (" –", f"{NO_BREAK_SPACE}–"),
+    ("R$ ", f"R${NO_BREAK_SPACE}"),
+)
 
 
 class MuralTooLargeError(ValueError):
@@ -50,6 +58,14 @@ class Mural:
     height: int
     timings: MuralTimings
     unreadable_slots: tuple[PhotoSlot, ...] = ()
+
+
+def glue_pairs(html: str) -> str:
+    """Done here, not while the document is written, so that `Document.html` keeps the text as the
+    app gave it and an app can assert on it."""
+    for loose, glued in GLUED_PAIRS:
+        html = html.replace(loose, glued)
+    return html
 
 
 def slot_pixels(slot: PhotoSlot, scale: float) -> Pixels | None:
@@ -136,6 +152,7 @@ def render_mural(
     """
     canvas = canvas or document.canvas
     assert_same_format(document, canvas)
+    document = replace(document, html=glue_pairs(document.html))
     started = perf_counter()
     canvas = fit_canvas(document, canvas, theme)
     layout_ms = elapsed_ms(started)

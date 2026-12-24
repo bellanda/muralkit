@@ -6,12 +6,13 @@ from typing import Final
 
 from muralkit.blocks import (
     SlotCollector,
-    amount_div,
+    amount_font,
     column_width,
     div,
     footer_block,
     header_block,
     mural_root,
+    sized_amount,
     text_div,
 )
 from muralkit.document import Document
@@ -32,13 +33,23 @@ class RankedLine:
     share: float
 
 
-def metric_tile(metric: Metric, width: int) -> str:
+def metric_tile(metric: Metric, width: int, font_px: int) -> str:
     body = (
         text_div("fact-label", metric.label)
-        + amount_div("metric-value", metric.value, width - METRIC_PADDING, METRIC_FONT)
+        + sized_amount("metric-value", metric.value, width - METRIC_PADDING, font_px)
         + text_div("line", metric.note)
     )
     return div("metric", body, f"width:{width}px")
+
+
+def metric_tiles(metrics: Sequence[Metric]) -> str:
+    """One font for all, the one the longest value needs: side by side, a larger number reads as
+    a more important one."""
+    width = column_width(METRIC_COLUMNS)
+    room = width - METRIC_PADDING
+    fonts = (amount_font(metric.value, room, METRIC_FONT) for metric in metrics)
+    font_px = min(fonts, default=METRIC_FONT)
+    return div("cards", "".join(metric_tile(metric, width, font_px) for metric in metrics))
 
 
 def ranked_row(line: RankedLine) -> str:
@@ -57,8 +68,6 @@ def period_summary(
 ) -> Document:
     slots = SlotCollector()
     top = header_block(header, slots)
-    width = column_width(METRIC_COLUMNS)
-    tiles = div("cards", "".join(metric_tile(metric, width) for metric in metrics))
     rows = text_div("panel-title", ranking_title) + "".join(ranked_row(line) for line in ranking)
     panel = div("panel ranking", rows) if ranking else ""
-    return slots.document(mural_root(top, tiles, panel, footer_block(footer)))
+    return slots.document(mural_root(top, metric_tiles(metrics), panel, footer_block(footer)))

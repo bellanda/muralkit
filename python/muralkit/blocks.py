@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from functools import lru_cache
 from html import escape
-from math import floor
+from math import ceil, floor
 from typing import Final
 
 from muralkit.canvas import CHAT, DESIGN_WIDTH, Canvas
@@ -19,6 +19,11 @@ CONTENT_WIDTH: Final = DESIGN_WIDTH - 2 * SIDE_PADDING
 GAP: Final = 24
 PANEL_PADDING: Final = 32
 FACT_COLUMNS: Final = 2
+# Of one row of facts: the space between label and value, the value's font (`.fact-value`) and the
+# room a label has beside a long value.
+FACT_GAP: Final = 32
+FACT_VALUE_PX: Final = 38
+FACT_LABEL_WIDTH: Final = 460
 
 LOGO_SIZE: Final = (250, 104)
 CAMERA_ICON: Final = (
@@ -120,24 +125,38 @@ def text_div(class_name: str, value: str | None) -> str:
     return div(class_name, markup) if markup else ""
 
 
+def width_in_ems(word: str) -> float:
+    """Upper estimate, as a share of the font size."""
+    return sum(LETTER_EM if character.isalpha() else DIGIT_EM for character in word)
+
+
 def fitted_font(markup: str, room: int, largest: int) -> int:
     """Font size at which the longest word fits in `room` pixels."""
-    widths = [
-        sum(LETTER_EM if character.isalpha() else DIGIT_EM for character in word)
-        for word in markup.split(" ")
-    ]
-    return max(MIN_FONT_PX, min(largest, floor(room / max(widths))))
+    longest = max(map(width_in_ems, markup.split(" ")))
+    return max(MIN_FONT_PX, min(largest, floor(room / longest)))
+
+
+def amount_markup(value: str | None) -> str:
+    return text(value or "").replace("R$ ", f"R${NO_BREAK_SPACE}")
+
+
+def amount_font(value: str | None, room: int, font_px: int) -> int:
+    """`font_px`, or less for a long number and for a sentence ("de ... por ...")."""
+    markup = amount_markup(value)
+    if not markup:
+        return font_px
+    return fitted_font(markup, room, round(font_px * SENTENCE_SHARE) if " " in markup else font_px)
+
+
+def sized_amount(class_name: str, value: str | None, room: int, size: int) -> str:
+    markup = amount_markup(value)
+    return div(class_name, markup, f"font-size:{size}px;max-width:{room}px") if markup else ""
 
 
 def amount_div(class_name: str, value: str | None, room: int, font_px: int) -> str:
     """A price or another number that must never be cut: "R$ 129,90" shown as "R$ 129,9" is another
-    price. A long one gets a smaller font, a sentence ("de ... por ...") wraps between words."""
-    markup = text(value or "").replace("R$ ", f"R${NO_BREAK_SPACE}")
-    if not markup:
-        return ""
-    largest = round(font_px * SENTENCE_SHARE) if " " in markup else font_px
-    size = fitted_font(markup, room, largest)
-    return div(class_name, markup, f"font-size:{size}px;max-width:{room}px")
+    price. A long one gets a smaller font, a sentence wraps between words."""
+    return sized_amount(class_name, value, room, amount_font(value, room, font_px))
 
 
 def column_width(columns: int, available: int = CONTENT_WIDTH) -> int:
@@ -194,11 +213,24 @@ def text_lines(lines: tuple[str, ...]) -> str:
     return "".join(text_div("line", line) for line in lines)
 
 
-def fact_rows(facts: tuple[Fact, ...]) -> str:
-    rows = "".join(
-        div("fact", text_div("fact-label", fact.label) + text_div("fact-value", fact.value))
-        for fact in facts
+def fact_label_width(value: str) -> int:
+    """A short value ("R$ 90,00") leaves its space to the label: an item of an order or of a quote
+    is a long label beside a price."""
+    row = CONTENT_WIDTH - 2 * PANEL_PADDING - FACT_GAP
+    return max(FACT_LABEL_WIDTH, row - ceil(width_in_ems(text(value)) * FACT_VALUE_PX))
+
+
+def fact_row(fact: Fact) -> str:
+    label = text(fact.label)
+    style = f"max-width:{fact_label_width(fact.value)}px"
+    return div(
+        "fact",
+        (div("fact-label", label, style) if label else "") + text_div("fact-value", fact.value),
     )
+
+
+def fact_rows(facts: tuple[Fact, ...]) -> str:
+    rows = "".join(map(fact_row, facts))
     return div("panel facts", rows) if rows else ""
 
 

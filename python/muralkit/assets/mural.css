@@ -94,7 +94,8 @@
 .fact-tiles { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 22px; padding: 28px 32px 30px; }
 .fact-tile { display: flex; flex-direction: column; gap: 2px; }
 .fact-tile .fact-value { text-align: left; }
-.fact-label { font-size: 34px; color: var(--muted); max-width: 460px; }
+/* The width of a label beside its value comes inline from `fact_row`. */
+.fact-label { font-size: 34px; color: var(--muted); }
 .fact-value { font-size: 38px; font-weight: 600; text-align: right; flex: 1; min-width: 0;
   overflow-wrap: anywhere; }
 

@@ -1,5 +1,6 @@
 """Very long names must be clamped inside their card, without pushing other content away."""
 
+import re
 from collections.abc import Callable
 
 import numpy as np
@@ -12,6 +13,7 @@ from muralkit import (
     SQUARE,
     Canvas,
     Document,
+    Fact,
     Header,
     Metric,
     MuralItem,
@@ -19,6 +21,7 @@ from muralkit import (
 )
 from muralkit.murals import (
     link_preview,
+    notice,
     period_summary,
     product_comparison,
     product_gallery,
@@ -30,6 +33,7 @@ from muralkit.murals import (
 )
 from muralkit.murals.link_preview import PHOTO_SIZE
 from muralkit.murals.poster import TEXT_HEIGHT
+from muralkit.render import glue_pairs
 
 LONG_WORDS = "Chevrolet Onix Plus Premier "
 UNBROKEN_WORD = "W" * 300
@@ -159,6 +163,7 @@ PRICED: dict[str, tuple[Callable[[str], Document], Canvas]] = {
     "spotlight": (lambda price: product_spotlight(HEADER, make_item(price=price)), CHAT),
     "poster": (lambda price: product_poster(make_item(price=price), footer="Fale"), SQUARE),
     "summary": (lambda price: period_summary(HEADER, [Metric("Vendas", price)]), CHAT),
+    "facts": (lambda price: notice(HEADER, [Fact(LONG_WORDS * 3, price)]), CHAT),
 }
 
 
@@ -176,3 +181,31 @@ def test_last_digit_of_any_price_is_on_the_picture(name: str, price: str) -> Non
 
     assert np.ptp(ink[:, 0]) >= MIN_DIGIT_HEIGHT, "the digit is cut or missing"
     assert ink[:, 1].max() < CHAT.width - PAGE_MARGIN
+
+
+def test_numbers_of_one_summary_share_the_font_of_the_longest() -> None:
+    values = ("R$ 1.234.567,89", "33 mil", "R$ 37,40", "4,37")
+
+    html = period_summary(HEADER, [Metric("Vendas", value) for value in values]).html
+
+    sizes = re.findall(r'class="metric-value" style="font-size:(\d+)px', html)
+    alone = period_summary(HEADER, [Metric("Vendas", values[0])]).html
+    assert len(sizes) == len(values) and len(set(sizes)) == 1
+    assert f"font-size:{sizes[0]}px" in alone
+
+
+def test_long_label_uses_the_room_a_short_value_leaves() -> None:
+    label = "Troca de pastilhas e discos dianteiros"
+
+    beside_price = render_mural(notice(HEADER, [Fact(label, "R$ 90,00")]))
+    one_line = render_mural(notice(HEADER, [Fact("Troca", "R$ 90,00")]))
+    beside_text = render_mural(notice(HEADER, [Fact(label, "Rua Sete de Setembro, 120, Centro")]))
+
+    assert beside_price.height == one_line.height < beside_text.height
+
+
+def test_line_never_starts_with_a_separator_nor_ends_in_the_currency() -> None:
+    document = notice(HEADER, [Fact("Faixa", "R$ 10 a R$ 20 · mês — ano")])
+
+    assert glue_pairs("R$ 10 · mês — ano") == "R$\u00a010\u00a0· mês\u00a0— ano"
+    assert "R$ 10 a R$ 20 · mês — ano" in document.html, "the document keeps the app's text"
