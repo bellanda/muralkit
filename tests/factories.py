@@ -7,9 +7,14 @@ import cv2
 import numpy as np
 from muralkit import Document, Fact, Header, Metric, Mural, MuralItem
 from muralkit.murals import (
+    CardGrid,
     ComparisonLine,
+    FactList,
+    FactTiles,
+    Highlight,
     RankedLine,
     before_after,
+    composed,
     link_preview,
     notice,
     period_summary,
@@ -65,6 +70,16 @@ def document_of(name: str, photo: bytes | None = None) -> Document:
     pictures = [photo or b""] * 3
     builders: dict[str, Callable[[], Document]] = {
         "before_after": lambda: before_after(HEADER, pictures[0], pictures[1], FACTS),
+        "composed": lambda: composed(
+            HEADER,
+            [
+                Highlight("R$ 1.200,00", "Total"),
+                FactTiles(FACTS),
+                FactList(FACTS, title="Peças", total="R$ 860,00"),
+                CardGrid([item] * 3),
+            ],
+            footer="Fale com a loja",
+        ),
         "link_preview": lambda: link_preview(HEADER, pictures[0], badge="Vagas abertas"),
         "notice": lambda: notice(HEADER, FACTS, highlight="Sábado, 10h30", photo=photo),
         "period_summary": lambda: period_summary(

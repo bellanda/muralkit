@@ -27,8 +27,12 @@ from muralkit import (
 )
 from muralkit.murals import (
     ComparisonLine,
+    FactList,
+    FactTiles,
+    Highlight,
     RankedLine,
     before_after,
+    composed,
     link_preview,
     notice,
     period_summary,
@@ -237,6 +241,23 @@ def one_car_documents() -> dict[str, Document]:
     }
 
 
+def service_quote() -> Document:
+    return composed(
+        Header("Orçamento para aprovar", "Vento Hatch · 2020/2021"),
+        [
+            Highlight("R$ 1.240,00", "Total do orçamento"),
+            FactTiles(FACTS),
+            FactList(
+                [Fact("Troca de óleo e filtro", "R$ 180,00"), Fact("Alinhamento", "R$ 200,00")],
+                title="Serviços",
+                total="R$ 380,00",
+            ),
+            FactList([Fact("4x Pneu 185/60 R15", "R$ 860,00")], title="Peças", total="R$ 860,00"),
+        ],
+        footer="Válido até 15/01.",
+    )
+
+
 def visit_notice() -> Document:
     return notice(
         Header("Visita marcada", None, store_logo()),
@@ -280,6 +301,7 @@ def service_done() -> Document:
 
 def event_documents() -> dict[str, Document]:
     return {
+        "composed": service_quote(),
         "notice": visit_notice(),
         "period_summary": day_summary(),
         "before_after": service_done(),

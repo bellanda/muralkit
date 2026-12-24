@@ -61,10 +61,13 @@ All in `muralkit.murals`. Each is a pure function from your data to a `Document`
 | `period_summary` | numbers of a day |
 | `before_after` | service done |
 | `link_preview` | `og:image` of a page |
+| `composed` | anything else, from sections: `Highlight`, `FactList`, `FactTiles`, `CardGrid` |
 
 Design rules:
 
 - Nothing is specific to cars or dishes: map your rows to `MuralItem`.
+- Need another arrangement? Use `composed`. `muralkit.blocks` and the CSS classes are internal and
+  change without notice.
 - Give every item of a list a `number`, so the reader can answer "3". Nothing is drawn over it.
 - A price is never cut: it gets a smaller font or a second line. Names and lines end in an ellipsis.
 - The smallest font is 34 px on a 1080 px canvas (about 12 pt with the image open).

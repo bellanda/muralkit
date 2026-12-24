@@ -19,7 +19,12 @@ from muralkit import (
     render_mural,
 )
 from muralkit.murals import (
+    CardGrid,
     ComparisonLine,
+    FactList,
+    FactTiles,
+    Highlight,
+    composed,
     product_comparison,
     product_gallery,
     product_grid,
@@ -168,3 +173,15 @@ def test_document_is_only_drawn_on_the_format_it_was_laid_out_for() -> None:
         render_mural(product_grid(HEADER, [make_item()] * 7), SQUARE)
     with pytest.raises(ValueError, match="laid out for 1080x1350"):
         render_mural(product_poster(make_item(), PORTRAIT), SQUARE)
+
+
+def test_composed_keeps_the_order_and_empty_sections_take_no_space() -> None:
+    price = Highlight("R$ 1.200,00", "Total")
+    empty = [FactList([]), FactTiles([]), CardGrid([]), Highlight("")]
+
+    alone = render_mural(composed(HEADER, [price]))
+    with_empty = render_mural(composed(HEADER, [*empty, price, *empty]))
+    html = composed(HEADER, [FactList([], title="Peças", total="R$ 9,00"), price]).html
+
+    assert with_empty.data == alone.data
+    assert html.index("Peças") < html.index("R$ 9,00") < html.index("R$ 1.200,00")

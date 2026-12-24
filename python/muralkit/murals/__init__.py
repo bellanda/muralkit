@@ -2,6 +2,7 @@
 
 from muralkit.murals.before_after import before_after
 from muralkit.murals.comparison import ComparisonLine, product_comparison
+from muralkit.murals.composed import CardGrid, FactList, FactTiles, Highlight, composed
 from muralkit.murals.gallery import photo_sheet, product_gallery
 from muralkit.murals.grid import GRID_MAX_ITEMS, product_grid
 from muralkit.murals.link_preview import link_preview
@@ -15,9 +16,14 @@ from muralkit.murals.tiles import product_tiles
 __all__ = [
     "GRID_MAX_ITEMS",
     "ROWS_MAX_ITEMS",
+    "CardGrid",
     "ComparisonLine",
+    "FactList",
+    "FactTiles",
+    "Highlight",
     "RankedLine",
     "before_after",
+    "composed",
     "link_preview",
     "notice",
     "period_summary",
