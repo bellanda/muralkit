@@ -9,11 +9,15 @@ to read on a phone than a text list.
 
 ## Install
 
+Not on PyPI: install the wheel attached to the
+[latest release](https://github.com/bellanda/muralkit/releases/latest).
+
 ```bash
-uv add muralkit      # or: pip install muralkit
+uv add "muralkit @ https://github.com/bellanda/muralkit/releases/download/v0.1.0/muralkit-0.1.0-cp313-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
 ```
 
-Python 3.13+. Wheels for Linux x86_64 and aarch64; elsewhere the sdist needs a Rust toolchain.
+Python 3.13+. Wheels for Linux x86_64 and aarch64; elsewhere the sdist (same release) needs a Rust
+toolchain, and so does `git+https://github.com/bellanda/muralkit`.
 
 ## Quickstart
 
