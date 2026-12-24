@@ -1,0 +1,54 @@
+[build-system]
+requires = ["maturin>=1.9,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "muralkit"
+version = "0.1.0"
+description = "Image murals for WhatsApp, Instagram and Messenger: Rust renderer, Python API"
+readme = "README.md"
+requires-python = ">=3.13"
+# Code is MIT; the bundled Geist and Manrope fonts are under the SIL Open Font License.
+license = "MIT AND OFL-1.1"
+license-files = ["LICENSE", "python/muralkit/assets/fonts/LICENSE-*.txt"]
+authors = [{ name = "Gustavo Bellanda" }]
+keywords = ["image", "mural", "collage", "whatsapp", "instagram", "messenger", "jpeg", "rust"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = ["numpy>=2.3", "opencv-python-headless>=4.13.0.92"]
+
+[project.urls]
+Homepage = "https://github.com/bellanda/muralkit"
+Repository = "https://github.com/bellanda/muralkit"
+Issues = "https://github.com/bellanda/muralkit/issues"
+
+[dependency-groups]
+dev = ["maturin>=1.9,<2.0", "orjson>=3.11.9", "psutil>=7.0", "pytest>=9.0.3", "ruff>=0.14"]
+
+[tool.maturin]
+features = ["pyo3/extension-module"]
+module-name = "muralkit._native"
+python-source = "python"
+# The sdist is the whitelist in Cargo.toml; this keeps local material out even if that changes.
+exclude = ["private/**", "samples/**", "bench/**", "**/__pycache__/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "T20"]
+ignore = ["RUF001", "RUF002", "RUF003"]

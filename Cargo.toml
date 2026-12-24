@@ -1,0 +1,47 @@
+[package]
+name = "muralkit"
+version = "0.1.0"
+edition = "2024"
+description = "Image murals for messengers: HTML/CSS in, JPEG out, no browser"
+license = "MIT"
+repository = "https://github.com/bellanda/muralkit"
+publish = false
+# What goes into the Python sdist. A whitelist: a new local folder can never be published by accident.
+include = [
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/LICENSE",
+    "/README.md",
+    "/pyproject.toml",
+    "/src/**/*.rs",
+    "/python/muralkit/**/*.py",
+    "/python/muralkit/py.typed",
+    "/python/muralkit/assets/**/*",
+]
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Pinned: the engine releases several times a month and moves pixels between minors.
+# Default features minus gif/webp sources and @font-face, which a mural never uses.
+takumi = { version = "=2.23.2", default-features = false, features = [
+    "raster-backend",
+    "from-html",
+    "unstable",
+    "svg-source",
+    "woff2",
+    "rayon",
+] }
+pyo3 = { version = "0.30.1", features = ["abi3-py313"] }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

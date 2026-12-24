@@ -1,0 +1,145 @@
+/* Base sheet of every mural. Sizes are design pixels on a 1080 px wide canvas, which a phone shows
+   at about 1/2.8 when opened: 34 px here reads like 12 pt. `tests/test_design.py` enforces it. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.mural { display: flex; flex-direction: column; width: 100%; padding: 44px 36px 40px; gap: 30px;
+  background-color: var(--bg); color: var(--ink); font-family: var(--font); font-size: 34px;
+  line-height: 1.25; }
+
+/* Text that comes from the user's catalog: cut with an ellipsis, breaking a word that has no space.
+   Its flex column needs `min-width: 0`, or one long word pushes the price off the image. */
+.heading, .subheading, .title, .line, .chip { display: -webkit-box; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere; }
+
+/* Header and footer */
+.header { display: flex; align-items: center; justify-content: space-between; gap: 28px;
+  padding: 0 8px; }
+.header-text { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.heading { font-size: 76px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.1;
+  padding-bottom: 6px; -webkit-line-clamp: 2; }
+.subheading { font-size: 36px; color: var(--muted); -webkit-line-clamp: 2; }
+.footer { padding: 4px 8px 0; font-size: 38px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* Photo, its placeholder and the marks over it */
+.photo { position: relative; flex-shrink: 0; overflow: hidden; background-color: var(--line); }
+.photo img { position: absolute; left: 0; top: 0; }
+.rounded { border-radius: 28px; }
+/* No background: an unreadable logo leaves nothing behind. */
+.logo { width: 250px; height: 104px; border-radius: 20px; background-color: transparent; }
+.empty-photo { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 14px;
+  align-items: center; justify-content: center; color: var(--muted); }
+.number { position: absolute; left: 16px; top: 16px; min-width: 68px; height: 68px;
+  padding: 0 14px; display: flex; align-items: center; justify-content: center;
+  border-radius: 34px; background-color: var(--accent); color: var(--on-accent); font-size: 42px;
+  font-weight: 700; line-height: 1; }
+.badge, .stage { position: absolute; height: 58px; padding: 0 22px; border-radius: 29px;
+  background-color: rgba(12, 12, 14, 0.8); color: #ffffff; font-size: 34px; font-weight: 550;
+  line-height: 58px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { right: 16px; top: 16px; }
+.low { top: auto; bottom: 16px; }
+.stage { left: 20px; top: 20px; }
+
+/* Text of a product */
+.title { font-size: 42px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.16;
+  padding-bottom: 4px; -webkit-line-clamp: 2; }
+.line { font-size: 34px; color: var(--muted); -webkit-line-clamp: 2; }
+/* Its size comes inline from `amount_div`. It may wrap and never shrinks: a cut price is another
+   price. */
+.price { flex-shrink: 0; font-weight: 720; letter-spacing: -0.03em; line-height: 1.1;
+  overflow-wrap: anywhere; }
+
+/* Grid of cards */
+.cards { display: flex; flex-wrap: wrap; gap: 24px; }
+.card { display: flex; flex-direction: column; border-radius: 28px; overflow: hidden;
+  background-color: var(--surface); }
+.card-text { display: flex; flex-direction: column; flex: 1; padding: 20px 24px 24px; gap: 4px; }
+.card-text .price { margin-top: auto; padding-top: 10px; }
+
+/* Text over the photo */
+.shade { position: absolute; left: 0; bottom: 0; width: 100%; height: 72%;
+  background-image: linear-gradient(to top, rgba(8, 8, 10, 0.92) 0%, rgba(8, 8, 10, 0.8) 58%,
+    rgba(8, 8, 10, 0) 100%); }
+.tile { border-radius: 28px; }
+.tile-text { position: absolute; left: 0; bottom: 0; width: 100%; display: flex;
+  flex-direction: column; gap: 2px; padding: 0 24px 22px; color: #ffffff; }
+.tile-text .line { color: rgba(255, 255, 255, 0.86); }
+
+/* One product per row */
+.rows { display: flex; flex-direction: column; gap: 20px; }
+.row { width: 100%; display: flex; border-radius: 28px; overflow: hidden; background-color: var(--surface); }
+.row-text { display: flex; flex-direction: column; justify-content: center; flex: 1;
+  min-width: 0; gap: 2px;
+  padding: 10px 24px 10px 28px; }
+.row-text .title, .row-text .line { -webkit-line-clamp: 1; }
+.price-line { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-top: 4px; }
+.chip { padding: 6px 16px; border-radius: 16px; background-color: var(--line); font-size: 34px;
+  line-height: 1.1; min-width: 0; -webkit-line-clamp: 1; }
+
+/* One product large */
+.hero-text { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px;
+  padding: 24px 28px 28px; }
+.hero-title { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 4px; }
+.hero .title { font-size: 54px; }
+.hero .price, .poster .price { text-align: right; }
+.big-price { padding: 0 8px; }
+
+/* Photos and facts */
+.mosaic { display: flex; flex-wrap: wrap; gap: 24px; }
+.mosaic .photo { border-radius: 24px; }
+.mural > .photo { border-radius: 28px; }
+.panel { border-radius: 28px; background-color: var(--surface); padding: 10px 32px; }
+.fact { display: flex; align-items: center; justify-content: space-between; gap: 32px;
+  padding: 22px 0; border-top: 2px solid var(--line); }
+.fact:first-child { border-top: none; }
+.fact-tiles { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 22px; padding: 28px 32px 30px; }
+.fact-tile { display: flex; flex-direction: column; gap: 2px; }
+.fact-tile .fact-value { text-align: left; }
+.fact-label { font-size: 34px; color: var(--muted); max-width: 460px; }
+.fact-value { font-size: 38px; font-weight: 600; text-align: right; flex: 1; min-width: 0;
+  overflow-wrap: anywhere; }
+
+/* Comparison */
+.versus-heads { display: flex; gap: 24px; }
+.versus-head { display: flex; flex-direction: column; gap: 8px; }
+.versus-head .title { padding-top: 10px; }
+.versus-head .price { margin-top: auto; }
+.versus { display: flex; flex-direction: column; }
+.versus-line { display: flex; flex-direction: column; gap: 2px; padding: 18px 0;
+  border-top: 2px solid var(--line); }
+.versus-values { display: flex; gap: 24px; }
+.versus-value { font-size: 40px; overflow-wrap: anywhere; }
+.best { font-weight: 720; }
+
+/* Highlight of a notice */
+.highlight { display: flex; flex-direction: column; gap: 6px; padding: 34px 36px 36px;
+  border-radius: 28px; background-color: var(--accent); color: var(--on-accent); }
+.highlight-value { overflow-wrap: anywhere; font-size: 84px; font-weight: 720; letter-spacing: -0.035em; line-height: 1.04; }
+.highlight-note { font-size: 38px; }
+
+/* Summary */
+.metric { display: flex; flex-direction: column; gap: 4px; padding: 26px 30px 28px;
+  border-radius: 28px; background-color: var(--surface); }
+.metric-value { overflow-wrap: anywhere; font-weight: 720; letter-spacing: -0.04em; line-height: 1.08; }
+.ranking { display: flex; flex-direction: column; gap: 26px; padding: 30px 32px 34px; }
+.panel-title { font-size: 42px; font-weight: 650; letter-spacing: -0.02em; }
+.rank { display: flex; flex-direction: column; gap: 12px; }
+.rank-labels { display: flex; justify-content: space-between; gap: 24px; font-size: 36px; }
+.rank-label { font-weight: 550; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bar { width: 100%; height: 14px; border-radius: 7px; background-color: var(--line); }
+.bar-fill { height: 14px; border-radius: 7px; background-color: var(--accent); }
+
+/* Fixed-size poster */
+.poster { width: 100%; height: 100%; display: flex; flex-direction: column;
+  justify-content: center; background-color: var(--bg); color: var(--ink);
+  font-family: var(--font); font-size: 34px; line-height: 1.25; }
+.poster-text { display: flex; flex-direction: column; justify-content: center; gap: 22px;
+  flex-shrink: 0; padding: 28px 48px 34px; }
+.poster-line { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+.poster-title { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 4px; }
+.poster .title { font-size: 64px; }
+.poster .line, .poster-footer { font-size: 38px; }
+.poster .line { -webkit-line-clamp: 1; }
+.poster-footer { font-weight: 600; }
+.poster .number { left: 32px; top: 32px; min-width: 84px; height: 84px; border-radius: 42px;
+  font-size: 52px; }
+.corner { position: absolute; right: 32px; top: 32px; }
