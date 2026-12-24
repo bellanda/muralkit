@@ -130,7 +130,7 @@ uv run --no-sync pytest -q
 uv run --no-sync python bench/run.py            # this machine; bench/container.sh uses Docker
 ```
 
-A `v*` tag builds the wheels and publishes to PyPI.
+A `v*` tag builds the wheels and attaches them to the GitHub release (the package is not on PyPI).
 
 - `takumi` is pinned with `=`: raw pixels enter through its `unstable` module, and minor releases
   move pixels.

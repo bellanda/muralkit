@@ -65,19 +65,21 @@ jobs:
           name: dist-sdist
           path: dist
 
+  # Distribution is this public repository, not PyPI: the wheels are attached to the tag's release
+  # and installed by URL. A git source would compile the Rust crate inside every Docker build.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [wheels, sdist]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v8
         with:
           pattern: dist-*
           merge-multiple: true
           path: dist
-      - uses: PyO3/maturin-action@v1
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes
         env:
-          MATURIN_PYPI_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
-        with:
-          command: upload
-          args: --non-interactive --skip-existing dist/*
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
